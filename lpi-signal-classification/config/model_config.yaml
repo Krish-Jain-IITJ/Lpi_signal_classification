@@ -1,0 +1,120 @@
+# config/model_config.yaml
+# Model architecture hyperparameters
+# DRDO DIA-CoE · LPI Signal Classification Project
+
+# Input shapes (derived from data_config)
+# IQ input:          [B, 2, N]   N = fs_default * sample_duration = 100000
+# Spectrogram input: [B, 1, F, T]  F = n_fft//2+1 = 129, T ≈ 1563
+
+n_classes: 5
+iq_length: 100000        # samples per segment @ 10 MHz, 10 ms
+spec_freq_bins: 129      # n_fft//2 + 1
+spec_time_bins: 1563     # ceil(iq_length / hop_length)
+
+# ─── CNN 1D ────────────────────────────────────────────────
+cnn1d:
+  in_channels: 2
+  filters: [32, 64, 128, 256]
+  kernel_sizes: [7, 5, 3, 3]
+  pool_size: 2
+  dropout: 0.3
+  fc_hidden: 256
+  n_classes: 5
+
+# ─── CNN 2D ────────────────────────────────────────────────
+cnn2d:
+  in_channels: 1          # spectrogram input
+  filters: [32, 64, 128, 256]
+  kernel_size: 3
+  dropout: 0.3
+  fc_hidden: 512
+  n_classes: 5
+
+# ─── ResNet 1D ─────────────────────────────────────────────
+resnet1d:
+  in_channels: 2
+  base_filters: 64
+  n_blocks: [2, 2, 2, 2]  # ResNet-18 style
+  dropout: 0.3
+  n_classes: 5
+
+# ─── Transformer ───────────────────────────────────────────
+transformer:
+  in_channels: 2
+  patch_size: 128         # samples per patch
+  d_model: 256
+  nhead: 8
+  num_encoder_layers: 6
+  dim_feedforward: 512
+  dropout: 0.1
+  n_classes: 5
+  max_seq_len: 1024       # max patches
+
+# ─── Conformer ─────────────────────────────────────────────
+conformer:
+  # IQ branch (1D)
+  iq_in_channels: 2
+  iq_stem_filters: 64
+  iq_stem_kernel: 7
+  n_conformer_blocks: 4
+  d_model: 256
+  nhead: 4
+  conv_kernel_size: 31
+  ff_expansion: 4
+  dropout: 0.1
+  # Spectrogram branch (2D)
+  spec_in_channels: 1
+  spec_base_filters: 32
+  spec_n_layers: 3
+  # Fusion
+  fusion_hidden: 256
+  n_classes: 5
+
+# ─── LSTM Classifier ───────────────────────────────────────
+lstm:
+  in_channels: 2
+  hidden_size: 256
+  num_layers: 3
+  bidirectional: true
+  dropout: 0.3
+  n_classes: 5
+
+# ─── Multitask Net ─────────────────────────────────────────
+multitask:
+  backbone: "conformer"   # options: conformer, resnet1d, transformer
+  alpha: 1.0              # classification loss weight
+  beta: 0.5               # regression loss weight
+  use_uncertainty_weighting: false   # Kendall et al.
+  regression_head_hidden: 128
+  n_classes: 5
+
+# ─── Ensemble ──────────────────────────────────────────────
+ensemble:
+  models: ["cnn1d", "resnet1d", "conformer", "transformer"]
+  voting: "soft"          # options: hard, soft
+  stacking_meta_model: "logistic_regression"
+
+# ─── Baselines ─────────────────────────────────────────────
+svm:
+  kernel: "rbf"
+  C: 10.0
+  gamma: "scale"
+  probability: true
+  max_iter: 1000
+
+random_forest:
+  n_estimators: 500
+  max_depth: null
+  min_samples_split: 2
+  n_jobs: -1
+  class_weight: "balanced"
+
+xgboost:
+  n_estimators: 500
+  max_depth: 6
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  use_label_encoder: false
+  eval_metric: "mlogloss"
+  n_jobs: -1

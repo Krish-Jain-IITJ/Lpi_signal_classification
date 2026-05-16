@@ -1,0 +1,35 @@
+# config/base_config.yaml
+# Base configuration for LPI Signal Classification & FH Hop Rate Estimation
+# DRDO DIA-CoE Electronic Warfare Project
+
+project:
+  name: "lpi-signal-classification"
+  version: "1.0.0"
+  sponsor: "DRDO DIA-CoE"
+  trl: 3
+
+paths:
+  root: "."
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  data_synthetic: "data/synthetic"
+  data_splits: "data/splits"
+  experiments: "experiments"
+  logs: "logs"
+  exports: "exports"
+
+signal:
+  class_names: ["Burst", "FH_Slow", "FH_Fast", "Hybrid", "Noise"]
+  n_classes: 5
+  fs_default: 10_000_000       # 10 MHz default sampling rate
+  carrier_min: 100_000_000     # 100 MHz
+  carrier_max: 6_000_000_000   # 6 GHz
+  snr_min: -20
+  snr_max: 30
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+  file: "logs/lpi_project.log"
+
+seed: 42

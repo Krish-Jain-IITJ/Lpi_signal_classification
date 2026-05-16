@@ -1,0 +1,40 @@
+# Core scientific stack
+numpy>=1.24
+scipy>=1.11
+matplotlib>=3.7
+
+# Machine learning / signal processing
+scikit-learn>=1.3
+PyWavelets>=1.4
+
+# Deep learning
+torch>=2.1
+pytorch-lightning>=2.1
+torchmetrics>=1.2
+
+# Dataset storage
+h5py>=3.9
+
+# Config & logging
+PyYAML>=6.0
+
+# Feature engineering / data
+pandas>=2.0
+
+# Gradient boosting baselines
+xgboost>=2.0
+
+# Export / deployment
+onnx>=1.14
+onnxruntime>=1.16
+
+# Experiment tracking
+mlflow>=2.8
+
+# Utilities
+tqdm>=4.65
+rich>=13.0
+
+# Testing
+pytest>=7.4
+pytest-cov>=4.1

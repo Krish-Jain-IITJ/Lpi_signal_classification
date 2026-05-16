@@ -1,0 +1,77 @@
+# config/data_config.yaml
+# Dataset and signal parameter configuration
+# DRDO DIA-CoE · LPI Signal Classification Project
+
+dataset:
+  # Sample counts per class
+  n_burst: 50000
+  n_fh_slow: 50000
+  n_fh_fast: 50000
+  n_hybrid: 20000
+  n_noise: 10000
+  total: 180000
+
+  # Train / Validation / Test split ratios
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+  # SNR ranges per class (dB)
+  snr_range_burst:   [-20, 30]
+  snr_range_fh_slow: [-20, 30]
+  snr_range_fh_fast: [-20, 30]
+  snr_range_hybrid:  [-10, 30]
+  snr_range_noise:   [0, 0]   # noise-only: SNR = 0 by convention
+
+  # File paths
+  hdf5_train: "data/splits/train.h5"
+  hdf5_val:   "data/splits/val.h5"
+  hdf5_test:  "data/splits/test.h5"
+
+signal_parameters:
+  # Sampling rate range (Hz)
+  fs_min: 1_000_000        # 1 MHz
+  fs_max: 100_000_000      # 100 MHz
+  fs_default: 10_000_000   # 10 MHz (used for dataset generation)
+
+  # Carrier frequency range (Hz)
+  carrier_min: 100_000_000   # 100 MHz
+  carrier_max: 6_000_000_000 # 6 GHz
+
+  # Frequency hopping parameters
+  hop_rate_min: 10        # hops/sec  (slow FH)
+  hop_rate_max: 10000     # hops/sec  (fast FH)
+  hop_rate_slow_max: 1000 # hops/sec boundary slow/fast
+  n_frequencies_min: 10
+  n_frequencies_max: 512
+
+  # Burst parameters
+  burst_duration_min: 1e-6   # 1 µs
+  burst_duration_max: 10e-3  # 10 ms
+  burst_interval_min: 5e-6
+  burst_interval_max: 50e-3
+
+  # Segment duration for each sample (seconds)
+  sample_duration: 0.01  # 10 ms → 100,000 samples @ 10 MHz
+
+preprocessing:
+  # STFT parameters
+  n_fft: 256
+  hop_length: 64
+  win_length: 256
+  window: "hann"
+  log_magnitude: true
+  normalize_spectrogram: true
+
+  # Normalization
+  normalization_method: "unit_variance"  # options: unit_variance, unit_power, minmax
+
+  # CWT parameters
+  cwt_wavelet: "morl"
+  cwt_scales_min: 1
+  cwt_scales_max: 128
+  cwt_n_scales: 64
+
+  # Cyclostationary analysis
+  scf_alpha_max: 5000   # max cyclic frequency (Hz)
+  scf_n_alpha: 256

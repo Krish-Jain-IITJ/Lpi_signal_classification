@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LPI Analysis Suite | DRDO DIA-CoE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="red-essence"></div>
+    <div class="stars stars-1"></div>
+    <div class="stars stars-2"></div>
+    <div class="stars stars-3"></div>
+    <div class="dashboard-container">
+        <main>
+            <header>
+                <div class="title-block">
+                    <h1>Signal Intelligence Laboratory</h1>
+                    <p class="subtitle">Real-time LPI Classification & Emitter Tracking · DRDO DIA-CoE</p>
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">SECURE DATA LINK</span>
+                </div>
+            </header>
+
+            <div class="analysis-grid">
+                <!-- Row 1: Primary Metrics -->
+                <div class="metric-card">
+                    <div class="metric-label">VAL_F1_SCORE</div>
+                    <div class="metric-value">0.0000</div>
+                    <div class="metric-subtext">Target Threshold: 0.9200</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">TRAIN_LOSS</div>
+                    <div class="metric-value">0.0000</div>
+                    <div class="metric-subtext">Loss Function: FocalLoss</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">CURRENT_EPOCH</div>
+                    <div class="metric-value">0</div>
+                    <div class="metric-subtext">Max Iterations: 100</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">TRAIN_ACCURACY</div>
+                    <div class="metric-value">0.0%</div>
+                    <div class="metric-subtext">Batch Convergence: STABLE</div>
+                </div>
+
+
+                <!-- Row 2: Visualizations -->
+                <div class="panel spectral-analysis">
+                    <div class="panel-header">Spectral Flux Density Analysis</div>
+                    <div class="canvas-container">
+                        <canvas id="spectral-canvas"></canvas>
+                        <div class="frequency-labels">
+                            <span>-5.000 MHz</span>
+                            <span>CENTER_FREQ [REF]</span>
+                            <span>+5.000 MHz</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel emitter-tracking">
+                    <div class="panel-header">DOA_LOCALITY</div>
+                    <div class="tracking-grid" id="tracking-grid">
+                        <div class="target-crosshair"></div>
+                    </div>
+                    <div class="tracking-info" style="padding: 10px; font-family: var(--mono-font); font-size: 0.6rem; color: var(--text-muted); display: flex; justify-content: space-between; border-top: 1px solid var(--border-dim);">
+                        <span>AZIMUTH: 142.56°</span>
+                        <span>ELEV: 12.1°</span>
+                    </div>
+                </div>
+
+                <!-- Row 3: Technical Logs -->
+                <div class="panel full-width telemetry-log">
+                    <div class="panel-header">Mission Control Telemetry Feed [SEC_LINK_ACTIVE]</div>
+                    <div id="log-container" class="monospaced-log">
+                        <!-- Log data injected by script.js -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

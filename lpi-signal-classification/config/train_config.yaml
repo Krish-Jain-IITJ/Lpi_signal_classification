@@ -1,0 +1,103 @@
+# config/train_config.yaml
+# Training strategy configuration
+# DRDO DIA-CoE · LPI Signal Classification Project
+
+# ─── General ───────────────────────────────────────────────
+seed: 42
+model: "conformer"           # which model to train (key from model_config.yaml)
+experiment_name: "lpi_conformer_v1"
+checkpoint_dir: "experiments/checkpoints"
+resume_from: null            # path to .ckpt to resume, or null
+
+# ─── Hardware ──────────────────────────────────────────────
+accelerator: "auto"          # auto, gpu, cpu
+devices: 1
+precision: "16-mixed"        # mixed precision (AMP)
+num_workers: 4               # DataLoader workers
+
+# ─── Data ──────────────────────────────────────────────────
+batch_size: 32
+snr_filter_train: null       # null = all SNRs; or [min, max]
+
+
+# ─── Optimizer ─────────────────────────────────────────────
+optimizer:
+  name: "AdamW"
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+
+# ─── Scheduler ─────────────────────────────────────────────
+scheduler:
+  name: "CosineAnnealingWarmRestarts"
+  T_0: 10                    # first restart period (epochs)
+  T_mult: 2                  # period multiplier after each restart
+  eta_min: 1.0e-6            # minimum learning rate
+
+# ─── Training ──────────────────────────────────────────────
+max_epochs: 100
+gradient_clip_val: 1.0       # gradient clipping max norm
+
+# ─── Loss ──────────────────────────────────────────────────
+loss:
+  classification:
+    name: "FocalLoss"
+    gamma: 2.0
+    alpha: null              # null = uniform class weights; or list of floats
+  regression:
+    name: "HuberLoss"
+    delta: 1.0
+  multitask:
+    alpha: 1.0               # weight for classification loss
+    beta: 0.5                # weight for regression loss
+    use_uncertainty_weighting: false
+
+# ─── Augmentation ──────────────────────────────────────────
+augmentation:
+  snr_jitter:
+    enabled: true
+    delta_db: 3.0            # ±3 dB
+    probability: 0.5
+  time_shift:
+    enabled: true
+    max_shift_fraction: 0.10 # ±10%
+    probability: 0.5
+  freq_shift:
+    enabled: true
+    max_shift_fraction: 0.05 # ±5% of fs
+    probability: 0.3
+  spec_augment:
+    enabled: true
+    time_mask_param: 10      # T in SpecAugment paper
+    freq_mask_param: 10      # F in SpecAugment paper
+    n_time_masks: 2
+    n_freq_masks: 2
+    probability: 0.5
+
+# ─── Early Stopping ────────────────────────────────────────
+early_stopping:
+  monitor: "val_f1"
+  patience: 15
+  mode: "max"
+  min_delta: 0.001
+
+# ─── Checkpointing ─────────────────────────────────────────
+checkpoint:
+  monitor: "val_f1"
+  mode: "max"
+  save_top_k: 3
+  filename: "{epoch:03d}-{val_f1:.4f}"
+
+# ─── Logging ───────────────────────────────────────────────
+mlflow:
+  enabled: true
+  tracking_uri: "mlruns"    # local MLflow; change to remote URI in production
+  experiment_name: "lpi-signal-classification"
+
+wandb:
+  enabled: false
+  project: "lpi-ew"
+  entity: null
+
+log_every_n_steps: 50
